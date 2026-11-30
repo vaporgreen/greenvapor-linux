@@ -32,10 +32,12 @@ if [ "$FULL_CLEAN" = "0" ] && [ -x "${HOME}/.local/bin/gvlinux" ]; then
   "${HOME}/.local/bin/gvlinux" snapshot pre-uninstall >/dev/null 2>&1 || true
 fi
 
-# 2. Stop Lumen sidecar and disable/remove systemd user units & Gaming Mode drop-in
+# 2. Stop GreenVapor native sidecar & legacy Lumen, remove systemd units & Gaming Mode drop-in
 if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user disable --now greenvapor-sidecar.service >/dev/null 2>&1 || true
   systemctl --user disable --now lumen.service >/dev/null 2>&1 || true
 fi
+pkill -f "gvlinux sidecar run" 2>/dev/null || true
 pkill -f "/.local/share/Lumen/lumen" 2>/dev/null || true
 
 remove_path() {
@@ -46,6 +48,7 @@ remove_path() {
   fi
 }
 
+remove_path "${HOME}/.config/systemd/user/greenvapor-sidecar.service"
 remove_path "${HOME}/.config/systemd/user/lumen.service"
 remove_path "${HOME}/.config/systemd/user/steam-launcher.service.d/greenvapor-gamemode.conf"
 rmdir "${HOME}/.config/systemd/user/steam-launcher.service.d" 2>/dev/null || true
@@ -55,11 +58,20 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 
 # 3. Remove GreenVapor / SLSsteam / Lumen / CloudRedirect binaries and wrappers
+# The native engine module goes first: removing the wrapper afterwards drops the
+# LD_AUDIT selection with it, so Steam can never be left pointing at a module
+# that is no longer on disk.
+remove_path "${HOME}/.local/share/GreenVapor/engine"
 remove_path "${HOME}/.local/share/SLSsteam"
 remove_path "${HOME}/.local/share/CloudRedirect"
 remove_path "${HOME}/.local/share/Lumen"
 remove_path "${HOME}/.local/bin/gvlinux"
 remove_path "${HOME}/.local/share/applications/greenvapor-linux.desktop"
+remove_path "${HOME}/.local/share/icons/hicolor/256x256/apps/greenvapor.png"
+
+# Opt-in Desktop shortcut (resolve the localized Desktop folder)
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "${HOME}/Desktop")"
+remove_path "${DESKTOP_DIR}/greenvapor-linux.desktop"
 
 # Only remove user-overridden steam.desktop if it points to SLSsteam / GreenVapor
 USER_STEAM_DESKTOP="${HOME}/.local/share/applications/steam.desktop"
@@ -86,6 +98,9 @@ fi
 if [ "$FULL_CLEAN" = "1" ]; then
   remove_path "${HOME}/.local/share/GreenVapor"
   remove_path "${HOME}/.config/SLSsteam"
+  remove_path "${HOME}/.config/GreenVapor/slots.json"
+  remove_path "${HOME}/.config/GreenVapor/engine.yaml"
+  remove_path "${HOME}/.cache/GreenVapor"
 fi
 
 echo ""

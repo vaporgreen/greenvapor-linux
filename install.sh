@@ -150,19 +150,15 @@ if [ -n "$BUNDLE_ARCHIVE" ]; then
 fi
 
 # 3. Self-contained fresh-machine bootstrap from our curated greenvapor-base-stack.tar.gz
-#    (Zero runtime dependency on live upstream Rafie-kun/* releases)
+#    (Installs ONLY the sanitized SLSsteam wrapper + Steamless kit — zero Lumen/LuaTools runtime!)
 NEED_BASE=0
-if [ ! -x "${HOME}/.local/share/SLSsteam/path/steam" ] || \
-   [ ! -x "${HOME}/.local/share/Lumen/lumen" ] || \
-   [ ! -f "${HOME}/.local/share/Lumen/luatools/backend/main.lua" ] || \
-   [ "${GVLINUX_FORCE_BASE:-0}" = "1" ]; then
+if [ ! -x "${HOME}/.local/share/SLSsteam/path/steam" ] || [ "${GVLINUX_FORCE_BASE:-0}" = "1" ]; then
   NEED_BASE=1
 fi
 
 if [ "$NEED_BASE" = "1" ]; then
   require_cmd bash
-  require_cmd unzip
-  echo "[gvlinux] Bootstrapping curated GreenVapor base stack (SLSsteam wrapper + Steamless + Lumen + LuaTools)..."
+  echo "[gvlinux] Bootstrapping curated GreenVapor base stack (SLSsteam wrapper + Steamless kit)..."
 
   BASE_ARCHIVE=""
   if [ -n "$LOCAL_BASE" ] && [ -f "$LOCAL_BASE" ]; then
@@ -180,7 +176,7 @@ if [ "$NEED_BASE" = "1" ]; then
   mkdir -p "${TMP_WORK}/base"
   tar -xzf "$BASE_ARCHIVE" -C "${TMP_WORK}/base"
 
-  # Stop running Steam / Lumen cleanly before running setup
+  # Stop running Steam / legacy Lumen cleanly before running setup
   pkill -f "/.local/share/Lumen/lumen" 2>/dev/null || true
   if pgrep -x steam >/dev/null 2>&1; then
     echo "[gvlinux] Stopping Steam..."
@@ -188,7 +184,7 @@ if [ "$NEED_BASE" = "1" ]; then
     sleep 2
   fi
 
-  # Enable Steam CEF remote debugging so Lumen can attach
+  # Enable Steam CEF remote debugging so GreenVapor's native CDP sidecar can attach
   for sroot in "${HOME}/.local/share/Steam" "${HOME}/.steam/steam" "${HOME}/.steam/debian-installation"; do
     if [ -d "$sroot" ] && [ ! -f "${sroot}/.cef-enable-remote-debugging" ]; then
       : > "${sroot}/.cef-enable-remote-debugging" 2>/dev/null || true
@@ -215,86 +211,18 @@ if [ "$NEED_BASE" = "1" ]; then
     CLEAN_PATH="$(clean_path_for_setup)"
     (cd "$SLS_SETUP_DIR" && PATH="$CLEAN_PATH" bash ./setup.sh install)
   fi
-
-  # Extract curated Lumen
-  LUMEN_DIR="${HOME}/.local/share/Lumen"
-  mkdir -p "$LUMEN_DIR"
-  if [ -f "${TMP_WORK}/base/lumen-linux.zip" ]; then
-    echo "[gvlinux] Installing curated Lumen..."
-    unzip -qo "${TMP_WORK}/base/lumen-linux.zip" -d "$LUMEN_DIR"
-    chmod +x "${LUMEN_DIR}/lumen" 2>/dev/null || true
-  fi
-
-  # Extract curated LuaTools while preserving any existing user backend/data
-  if [ -f "${TMP_WORK}/base/luatools-linux.zip" ]; then
-    echo "[gvlinux] Installing curated LuaTools plugin..."
-    LT_DIR="${LUMEN_DIR}/luatools"
-    DATA_BAK=""
-    if [ -d "${LT_DIR}/backend/data" ]; then
-      DATA_BAK="${TMP_WORK}/lt_data_bak"
-      mkdir -p "$DATA_BAK"
-      cp -a "${LT_DIR}/backend/data/." "$DATA_BAK/" 2>/dev/null || true
-    fi
-    mkdir -p "$LT_DIR"
-    unzip -qo "${TMP_WORK}/base/luatools-linux.zip" -d "$LT_DIR"
-    if [ -n "$DATA_BAK" ] && [ -d "$DATA_BAK" ]; then
-      mkdir -p "${LT_DIR}/backend/data"
-      cp -a "$DATA_BAK/." "${LT_DIR}/backend/data/" 2>/dev/null || true
-    fi
-  fi
-
-  # Record curated versions in Lumen's versions.json
-  if [ -f "${TMP_WORK}/base/stack-manifest.json" ]; then
-    LUMEN_TAG="$(sed -n '/"lumen"/,/}/s/.*"tag"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${TMP_WORK}/base/stack-manifest.json" | head -n 1)"
-    LT_TAG="$(sed -n '/"luatools"/,/}/s/.*"tag"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${TMP_WORK}/base/stack-manifest.json" | head -n 1)"
-    cat > "${LUMEN_DIR}/versions.json" <<EOF
-{
-  "lumen": {
-    "tag": "${LUMEN_TAG:-v2.21}",
-    "repo": "${REPO}"
-  },
-  "plugin": {
-    "tag": "${LT_TAG:-v2.16}",
-    "repo": "${REPO}"
-  }
-}
-EOF
-  fi
-
-  # Install Lumen user systemd service (best-effort; Steam wrapper also starts Lumen if absent)
-  if command -v systemctl >/dev/null 2>&1; then
-    UNIT_DIR="${HOME}/.config/systemd/user"
-    if mkdir -p "$UNIT_DIR" 2>/dev/null; then
-      cat > "${UNIT_DIR}/lumen.service" <<'EOF'
-[Unit]
-Description=Lumen (GreenVapor / LuaTools sidecar)
-StartLimitIntervalSec=300
-StartLimitBurst=20
-
-[Service]
-Type=simple
-Environment=LUMEN_LUA_DIR=%h/.local/share/Lumen/lua
-Environment=LUMEN_BACKEND_DIR=%h/.local/share/Lumen/luatools/backend
-Environment=LUMEN_STEAM_GRACE=120
-ExecStart=%h/.local/share/Lumen/lumen
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=default.target
-EOF
-      systemctl --user daemon-reload >/dev/null 2>&1 || true
-      systemctl --user enable --now lumen.service >/dev/null 2>&1 || true
-    fi
-  fi
 fi
 
-# 4. Apply GreenVapor payload bundle, shields, GreenHill API, Gaming Mode drop-in & Desktop entry
+# 4. Apply GreenVapor payload bundle, shields, Gaming Mode drop-in & Desktop entry
 if [ -n "$BUNDLE_DIR" ]; then
   "$TARGET" install --bundle "$BUNDLE_DIR"
 else
   "$TARGET" install
 fi
+
+# 5. Enable GreenVapor's 100% native Go CDP sidecar (retiring legacy Lumen/LuaTools)
+echo "[gvlinux] Enabling GreenVapor native Steam CDP sidecar..."
+"$TARGET" sidecar enable --replace-lumen || true
 
 # Ensure ~/.local/bin is in PATH for interactive shells
 case ":${PATH}:" in
