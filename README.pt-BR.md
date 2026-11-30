@@ -23,9 +23,18 @@
 
 ## Capturas de tela
 
-| Interface Visual (`gvlinux gui`) | Modo Jogo SteamOS — Plugin Decky QAM (`...`) |
+| Interface Visual — Visão Geral & Doctor (`gvlinux gui`) | Motor Nativo GreenTools 64-bit |
 | :---: | :---: |
-| ![GreenVapor Linux Manager WebUI](docs/webui.png) | ![GreenVapor Decky QAM Plugin](docs/decky-qam.png) |
+| ![GreenVapor Linux Manager WebUI](docs/webui.png) | ![Motor Nativo GreenTools 64-bit](docs/webui-engine.png) |
+
+| Loja Steam — Adicionar em 1 Clique via GreenVapor | Modo Jogo SteamOS — Plugin Decky QAM (`...`) |
+| :---: | :---: |
+| ![Adicionar via GreenVapor na Loja Steam](docs/store-add.png) | <img src="docs/decky-qam.png" alt="Plugin Decky QAM GreenVapor" width="260" /> |
+
+<div align="center">
+  <img src="docs/desktop-manager.png" alt="Manager GreenVapor dentro da Steam (Modo Desktop)" width="760" />
+  <br/><sub>Manager GreenVapor rodando dentro do cliente Steam — Modo Desktop</sub>
+</div>
 
 ---
 
