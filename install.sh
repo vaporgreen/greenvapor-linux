@@ -61,21 +61,42 @@ verify_asset() {
   echo "[gvlinux] Verified SHA-256: ${asset_name}"
 }
 
-# Detect Steam client architecture (64-bit steamrt64 default, 32-bit ubuntu12_32 supplementary)
+# Returns the ELF class (32 or 64) of a binary from its EI_CLASS byte, or nothing
+# if the file is absent/unreadable. Mirrors the wrapper's `od -An -tx1 -j4 -N1`.
+elf_class() {
+  f="$1"
+  [ -f "$f" ] || return 0
+  # First 5 bytes: ELF magic (7f 45 4c 46) + EI_CLASS (01=32, 02=64). Matching the
+  # magic too avoids misreading a non-ELF `steam` (e.g. a shell wrapper).
+  b="$(od -An -tx1 -N5 "$f" 2>/dev/null | tr -d ' \t\r\n')"
+  case "$b" in
+    7f454c4601) echo 32 ;;
+    7f454c4602) echo 64 ;;
+  esac
+}
+
+# Detect Steam client architecture (64-bit steamrt64 default, 32-bit ubuntu12_32 supplementary).
+# Mirrors internal/steam.DetectClientArch: decide by the binary's actual ELF class,
+# NOT by mere file existence — a 64-bit install commonly also ships steamrt3/ (Steam
+# Linux Runtime 3 / sniper), which is ELF64 and must NOT be read as a 32-bit client.
 detect_steam_arch() {
   for root in "${HOME}/.local/share/Steam" "${HOME}/.steam/steam" "${HOME}/.steam/debian-installation"; do
-    if [ -d "$root" ]; then
-      if [ -f "${root}/steamrt64/steam" ] && [ ! -f "${root}/.steam-disable-steamrt64-client" ] && [ "${STEAM_FORCE_CLIENT:-}" != "ubuntu12_32" ]; then
-        if [ ! -f "${root}/steamrt3/steam" ]; then
-          echo 64
-          return
-        fi
-      fi
-      if [ -f "${root}/ubuntu12_32/steam" ] || [ -f "${root}/steamrt32/steam" ] || [ -f "${root}/steamrt3/steam" ]; then
-        echo 32
-        return
-      fi
+    [ -d "$root" ] || continue
+    # Hybrid distros (e.g. CachyOS) where steamrt64/steam re-execs into a 32-bit
+    # steamrt3/steam: only 32-bit when that binary is ACTUALLY ELF32.
+    if [ "$(elf_class "${root}/steamrt3/steam")" = "32" ]; then
+      echo 32; return
     fi
+    if [ "$(elf_class "${root}/steamrt64/steam")" = "64" ] \
+       && [ ! -f "${root}/.steam-disable-steamrt64-client" ] \
+       && [ "${STEAM_FORCE_CLIENT:-}" != "ubuntu12_32" ]; then
+      echo 64; return
+    fi
+    for p in "${root}/steamrt32/steam" "${root}/ubuntu12_32/steam"; do
+      if [ "$(elf_class "$p")" = "32" ]; then
+        echo 32; return
+      fi
+    done
   done
   echo 64
 }
