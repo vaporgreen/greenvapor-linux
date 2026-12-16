@@ -4,18 +4,16 @@
 
 # GreenVapor Linux Manager (`gvlinux`)
 
-**Zero-root 64-bit & 32-bit orchestrator, diagnostics manager, and installer (CLI + WebUI + Decky QAM) for SteamOS, Legion Go, Steam Deck, Bazzite, CachyOS, and Linux.**
+**Zero-root manager and installer (CLI + WebUI + in-Steam overlay + Decky QAM) for SteamOS, Steam Deck, Legion Go, Bazzite, CachyOS and other Linux desktops.**
 
-**English** | [Português (Brasil)](README.pt-BR.md) | [Screenshots](#screenshots) | [Quick Install](#quick-install-1-command--steamos--bazzite--linux) | [Live Coverage](#live-steam-signature-coverage-x64-primary--i386-supplementary) | [Commands](#key-commands) | [License](#license) | [Releases](https://github.com/vaporgreen/greenvapor-linux/releases/latest)
+**English** | [Português (Brasil)](README.pt-BR.md) | [Screenshots](#screenshots) | [Install](#quick-install) | [How it works](#how-it-works) | [Commands](#key-commands) | [License](#license) | [Releases](https://github.com/vaporgreen/greenvapor-linux/releases/latest)
 
 <br />
 
 [![Latest Release](https://img.shields.io/github/v/release/vaporgreen/greenvapor-linux?style=flat-square&color=4caf50&label=release)](https://github.com/vaporgreen/greenvapor-linux/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/vaporgreen/greenvapor-linux/total?style=flat-square&color=2e7d32&label=downloads)](https://github.com/vaporgreen/greenvapor-linux/releases)
-[![Signature Monitor](https://img.shields.io/github/actions/workflow/status/vaporgreen/greenvapor-linux/steam-signature-monitor.yml?style=flat-square&label=Steam%20x64%20%2B%20i386%20Signatures)](https://github.com/vaporgreen/greenvapor-linux/actions/workflows/steam-signature-monitor.yml)
-[![GitHub Stars](https://img.shields.io/github/stars/vaporgreen/greenvapor-linux?style=flat-square&color=81c784)](https://github.com/vaporgreen/greenvapor-linux/stargazers)
-[![License](https://img.shields.io/badge/license-Source--Available%20%28All%20Rights%20Reserved%29-c62828?style=flat-square)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-SteamOS%20%7C%20Linux%20x86__64%20%2B%20i386-1a2416?style=flat-square)
+[![License](https://img.shields.io/badge/license-All%20Rights%20Reserved%20%28personal%20use%29-c62828?style=flat-square)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-SteamOS%20%7C%20Linux%20x86__64-1a2416?style=flat-square)
 
 </div>
 
@@ -23,11 +21,11 @@
 
 ## Screenshots
 
-| Visual WebUI — Dashboard & Doctor (`gvlinux gui`) | GreenTools 64-bit Native Engine |
+| Visual WebUI — Dashboard & Doctor (`gvlinux gui`) | GreenTools engine status |
 | :---: | :---: |
-| ![GreenVapor Linux Manager WebUI](docs/webui.png) | ![GreenTools 64-bit Engine](docs/webui-engine.png) |
+| ![GreenVapor Linux Manager WebUI](docs/webui.png) | ![GreenTools engine](docs/webui-engine.png) |
 
-| Steam Store — 1-Click Add via GreenVapor | SteamOS Gaming Mode — Decky Loader QAM (`...`) |
+| Steam Store — Add via GreenVapor | SteamOS Gaming Mode — Decky Loader QAM (`...`) |
 | :---: | :---: |
 | ![Add via GreenVapor on Steam Store](docs/store-add.png) | <img src="docs/decky-qam.png" alt="GreenVapor Decky QAM Plugin" width="260" /> |
 
@@ -38,127 +36,120 @@
 
 ---
 
-## Quick Install (1 command — SteamOS / Bazzite / Linux)
+## Quick Install
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/vaporgreen/greenvapor-linux/main/install.sh | sh
 ```
 
-### Offline / Local Install (using files from `dist/`)
+Coming from another tool (stm, luatools-moon / Lumen, headcrab)? Preview and archive its leftovers first — reversible, never touches games, saves or `stplug-in/*.lua`:
 
 ```sh
-sh install.sh ./dist/gvlinux-linux-amd64 ./dist/greenvapor-linux-bundle-x64.tar.gz ./dist/greenvapor-base-stack.tar.gz
+gvlinux cleanup          # preview
+gvlinux cleanup --yes    # archive
 ```
 
-### Clean Uninstall (1 command — preserves games, saves & Lua scripts)
+### Offline / local install (files from a release)
+
+```sh
+sh install.sh ./gvlinux-linux-amd64 ./greenvapor-linux-bundle-x64.tar.gz ./greenvapor-base-stack.tar.gz
+```
+
+### Uninstall (keeps games, saves and Lua scripts)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/vaporgreen/greenvapor-linux/main/uninstall.sh | sh
 ```
 
-*(Also available via `gvlinux purge` or the **Uninstall / Purge** button inside `gvlinux gui`. Pass `--full` to also remove local snapshots in `~/.local/share/GreenVapor`.)*
+Also available as `gvlinux purge --yes` or the **Uninstall / Purge** button in `gvlinux gui`.
 
-### Optional: Decky Loader Plugin (Gaming Mode QAM `...`)
+### Decky Loader plugin (Gaming Mode `...` menu)
 
-Download **`GreenVapor.zip`** from the [latest release](https://github.com/vaporgreen/greenvapor-linux/releases/latest) and install it via **Decky Loader → Developer → Install Plugin from ZIP** to manage `gvlinux` directly from Gaming Mode with a controller.
+Download **`GreenVapor.zip`** from the [latest release](https://github.com/vaporgreen/greenvapor-linux/releases/latest) and install it via **Decky Loader → Developer → Install Plugin from ZIP**. After that it updates together with `gvlinux`.
 
----
+### Updates
 
-## Live Steam Signature Coverage (x64 Primary + i386 Supplementary)
-
-Every 6 hours, [our CI monitor](.github/workflows/steam-signature-monitor.yml) downloads Valve's official live 64-bit (`steam_client_steamrt64` / `steam_client_publicbeta_steamrt64`) and 32-bit (`steam_client_ubuntu12` / `steam_client_publicbeta_ubuntu12`) manifests and validates every hook signature:
-
-| Component | Steam Stable | Steam Public Beta | Upstream Status |
-| --- | :---: | :---: | :---: |
-| **`SLSsteam.so` x64** (`steamrt64`, primary) | **61 / 61** ✅ | **61 / 61** ✅ | 52/61 Stable · 41/61 Beta |
-| **`cloud_redirect.so` x64** (`steamrt64`, primary) | **7 / 7** ✅ | **7 / 7** ✅ | N/A |
-| **`SLSsteam.so` i386** (`ubuntu12_32`, supplementary) | **61 / 61** ✅ | **61 / 61** ✅ | 57/61 (4 `RunIPCFrame` drifted) |
-| **`cloud_redirect.so` i386** (`ubuntu12_32`, supplementary) | **7 / 7** ✅ | **7 / 7** ✅ | 3/7 (`CProtoBufMsgBase` +8B shift) |
-
-`install.sh` and `gvlinux update` automatically pick **`greenvapor-linux-bundle-x64.tar.gz`** on 64-bit `steamrt64` systems (SteamOS, Steam Deck, Legion Go, Bazzite, modern Linux) and **`greenvapor-linux-bundle-x86.tar.gz`** on legacy 32-bit (`ubuntu12_32` / hybrid `steamrt3`) clients. Patched with [patches/steam-beta-dual-patterns.patch](patches/steam-beta-dual-patterns.patch) and [patches/decky-cef-8080.patch](patches/decky-cef-8080.patch).
+`gvlinux` checks for a new release by itself when Steam starts (at most every 6 hours) and verifies every download against `SHA256SUMS.txt`. You can also run `gvlinux update`, or press **Update** in the Decky plugin.
 
 ---
 
-## What Is Included in the 64-bit Package
+## How it works
 
-- **`gvlinux`** — static Go ELF64 binary (~6.5 MB, zero runtime dependencies, zero root):
-  - **Visual WebUI (`gvlinux gui`)** with GreenVapor dark-green theme + automatic KDE/Desktop application shortcut.
-  - **Multilingual (`en-US`, `pt-BR`, `es-ES`)** with automatic `$LANG` detection and live language switcher.
-  - **Full 64-bit Diagnostics & Auto-Fix (`gvlinux doctor` / `gvlinux fix`)**:
-    - 12 health checks validating `steamrt64` vs ELF64 across `SLSsteam.so`, `library-inject.so`, and `cloud_redirect.so`.
-    - Detects the upstream `/usr/lib32` leak in 64-bit `library-inject.so`.
-    - Detects & cleans legacy 32-bit `steam.cfg` (`BootStrapperInhibitAll=enable`) that causes SteamOS Gaming Mode `Updater check error: 40`.
-    - Verifies `DisableCloud: no`, Steam CEF port, Lumen sidecar, Steamless kit, SteamOS Gaming Mode hook (`steam-launcher.service.d/greenvapor-gamemode.conf`), and Decky Loader + Lumen CEF port `8080` coexistence.
-  - **Proton Launch Helper & Auto-Detector (`gvlinux proton` + WebUI)**:
-    - Automatically scans installed games for local Wine-builtin proxy DLLs (`winmm.dll`, `version.dll`, `dxgi.dll`, `dinput8.dll`, `d3d12.dll`, etc.) sitting next to game executables without `WINEDLLOVERRIDES` and offers 1-click **Auto-Fix**.
-    - Safe per-game **`WINEDLLOVERRIDES` manager** and **executable redirector** (skip launchers or pick an alternate subfolder `.exe` cleanly via `%command%`) while preserving `--steamless`, OptiScaler/FSR4, `MANGOHUD`, etc. Updates live via Steam CEF.
-  - **Game & SteamStub v2/v3 Scanner (`gvlinux games` / `gvlinux steamless`)**: detects SteamStub-wrapped executables (e.g. `Application load error 6:0000065432`) and toggles `--steamless` without overwriting existing Launch Options.
-  - **Configurable OneDrive Root Folder (`gvlinux cloud folders` / `gvlinux cloud set-folder <folder>`)**: choose `CloudRedirect`, `localcloud`, or any root folder on OneDrive where your Windows saves already live.
-  - **Unowned Game Profile Presence (`gvlinux presence on|off`)**: optional toggle (`ShowUnownedStatus`) to display unowned games as non-Steam shortcuts on your Steam profile without breaking CloudRedirect.
-  - **Snapshots, Rollback, `steam --vanilla`, SHA-256 Self-Updater (`gvlinux update`), and Clean `gvlinux purge --yes`** (never deletes your installed games or `stplug-in/*.lua` files).
-  - **Reversible GreenVapor Theme for Lumen (`gvlinux brand apply|revert`)** preserving upstream community credits in the footer.
+| Piece | What it is |
+| --- | --- |
+| **GreenTools engine** (`GreenTools.so`) | Our own clean-room engine, loaded into the 64-bit Steam client (`steamrt64`). Handles ownership of the games you add, DLC, depot keys, downloads, achievements in the library, Family Sharing and profile presence. It resolves what it needs from each new Steam build by itself, and checks itself on every Steam update (`gvlinux engine selfcheck`). |
+| **Native sidecar** | Adds the GreenVapor button and overlay inside Steam (Desktop and Gaming Mode): add/remove games from the Store page, library, engine options, cloud, sources, diagnostics. Replaces Lumen/LuaTools, which are no longer used. |
+| **GreenVapor API** (`api.greenvapor.xyz`) | Our own server for game scripts, depot manifests and game fixes (no third-party login needed). Other sources (GreenHill, Hubcap, custom) can be added with `gvlinux sources`. |
+| **Manifest donation** | On by default: when you own a game whose manifest the community is missing, your client sends Steam's short request code for it so the server can fetch it. Only games you own; turn it off with `DonateManifestCodes: no` in the engine options. |
+| **CloudRedirect (64-bit port)** | Cloud saves for games you added, stored on OneDrive, Google Drive (with your own OAuth client) or a local folder. |
+| **SLSsteam (fallback only)** | Shipped for 32-bit Steam clients and as a fallback if a Steam update breaks something the engine needs. Its source and our changes are published under AGPL v3 (see [License](#license)). |
 
-- **64-bit Payload Bundle (`greenvapor-linux-bundle-x64.tar.gz`)**:
-  - **`cloud_redirect.so` + `cloud_redirect_cli` (x86_64)** — full 64-bit port for `steamclient64.so` with all 8 modules, configurable `onedrive_root_folder`, retry logic for OneDrive `curl 35/56` / `5xx` transient errors, and a 5-second burst cache window under `foreignSession`.
-  - **`SLSsteam.so` (x86_64)** — built with dual Steam Stable + Public Beta signatures (`61/61`) and Decky Loader + Lumen CEF port `8080` coexistence across `pressure-vessel` and secondary `LD_AUDIT` namespaces.
-  - **`library-inject.so` (x86_64)** — fixed ELF64 loader ([patches/library-inject-x64.cpp](patches/library-inject-x64.cpp)) validating `ELFCLASS64` headers so `/usr/lib32` never breaks `kde-open` / browser OAuth login.
+`install.sh` picks the 64-bit bundle on `steamrt64` clients (SteamOS, Steam Deck, Legion Go, Bazzite, current Linux) and the 32-bit bundle on legacy `ubuntu12_32` clients.
+
+---
+
+## What `gvlinux` does
+
+- **Diagnostics and auto-repair** (`doctor` / `fix`): checks the launcher, engine, injection, CEF port (Decky Loader coexistence on `8080`), Gaming Mode hook, CloudRedirect, achievement schemas, leftovers from other tools, and repairs what it safely can.
+- **Games**: search the Steam Store and delisted games, add/remove by AppID, game fixes from our server, SteamStub detection and one-click `--steamless`, Proton helper for proxy DLLs (`WINEDLLOVERRIDES`) and alternate executables — always preserving your existing launch options.
+- **Achievements**: local schemas (`gvlinux cheevo`) and the full achievement list in the Steam library for added games.
+- **Saves and safety**: Proton save backup/restore, snapshots and rollback, `steam --vanilla`, privacy-scrubbed support bundle.
+- **Languages**: English, Português (Brasil), Español; the in-Steam overlay also has Русский and 中文.
 
 ---
 
 ## Key Commands
 
 ```sh
-gvlinux gui                                 # Open the embedded visual WebUI in your browser
-gvlinux doctor                              # Run full 64-bit/32-bit stack diagnostics (14 checks, emerald CLI)
-gvlinux fix                                 # Safe auto-repair (Gaming Mode, Decky 8080, Updater 40, conflicts)
-gvlinux cheevo                              # Generate missing local Steam Achievement Schemas (zero API key)
-gvlinux catalog search "Deadpool"           # Search Steam Store + delisted/removed games by name or AppID
-gvlinux catalog add 224060                  # Add a game by AppID via your local Lumen/LuaTools sources
-gvlinux saves backup <appid>                # Backup Proton prefix + Steam userdata + CloudRedirect saves
-gvlinux saves restore <backup-id>           # Restore a game save backup cleanly
-gvlinux support-bundle                      # Export privacy-scrubbed diagnostic .zip for Discord/GitHub support
-gvlinux games                               # List installed games & scan for SteamStub v2/v3
-gvlinux steamless enable <appid>            # Enable --steamless while preserving Launch Options
-gvlinux steamless unpack <appid>            # Unpack SteamStub immediately
-gvlinux proton scan [appid]                 # Auto-detect local proxy DLLs & alternate .exes
-gvlinux proton autofix <appid>              # Apply all detected missing WINEDLLOVERRIDES
-gvlinux proton dll add <appid> winmm        # Add/remove a WINEDLLOVERRIDES entry cleanly
-gvlinux proton exe list <appid>             # List candidate .exe files in a game directory
-gvlinux proton exe set <appid> <rel.exe>    # Redirect %command% to an alternate .exe (or: clear)
-gvlinux cloud                               # Show CloudRedirect status and recent logs
-gvlinux cloud folders                       # List root folders on OneDrive
-gvlinux cloud set-folder localcloud         # Set the OneDrive root save folder
-gvlinux snapshot create "before-upd"        # Create an atomic safety snapshot
-gvlinux rollback <snapshot-id>              # Restore a snapshot atomically
-gvlinux brand apply                         # Apply reversible GreenVapor theme + credits to Lumen
-gvlinux presence on                         # Show unowned games on Steam profile (as non-Steam)
-gvlinux update                              # Check & install latest GreenVapor Linux release (SHA-256 verified)
-gvlinux update --stack                      # Also safely update Lumen & LuaTools keeping Update Shield + theme
-gvlinux vanilla                             # Launch vanilla Steam without hooks (or: steam --vanilla)
-gvlinux purge --yes                         # Restore vanilla Steam (preserves games & stplug-in)
+gvlinux gui                               # Visual WebUI in your browser
+gvlinux doctor                            # Full diagnostics
+gvlinux fix                               # Safe auto-repair
+gvlinux cleanup [--yes]                   # Archive leftovers from other Steam tools (reversible)
+gvlinux catalog search "Deadpool"         # Search Store + delisted games by name or AppID
+gvlinux catalog add 224060                # Add a game by AppID
+gvlinux catalog remove 224060             # Remove it
+gvlinux sources list                      # Manifest sources (GreenVapor API, GreenHill, Hubcap, custom)
+gvlinux engine status                     # GreenTools engine state
+gvlinux engine selfcheck                  # Check the engine against your current Steam build
+gvlinux cheevo                            # Generate missing achievement schemas
+gvlinux cloud                             # CloudRedirect status and recent log
+gvlinux cloud login gdrive|onedrive       # Sign in to a cloud provider
+gvlinux cloud gdrive-client import        # Use your own Google OAuth client (recommended)
+gvlinux saves backup <appid>              # Back up Proton prefix + userdata + cloud saves
+gvlinux saves restore <backup-id>         # Restore a save backup
+gvlinux games                             # Installed games + SteamStub scan
+gvlinux steamless enable <appid>          # Add --steamless, keeping launch options
+gvlinux proton scan [appid]               # Detect proxy DLLs / alternate .exe files
+gvlinux proton autofix <appid>            # Apply the missing WINEDLLOVERRIDES
+gvlinux presence on|off                   # Show added games on your profile as non-Steam shortcuts
+gvlinux snapshot create "before-upd"      # Safety snapshot
+gvlinux rollback <snapshot-id>            # Restore a snapshot
+gvlinux support-bundle                    # Diagnostic .zip for support (personal data removed)
+gvlinux update                            # Check and install the latest release
+gvlinux vanilla                           # Launch Steam without any hooks
+gvlinux purge --yes                       # Restore stock Steam (keeps games & stplug-in)
 ```
-
-## Building from Source
-
-```sh
-./build-linux.sh
-```
-
-Runs all Go unit tests (`go test -v ./...`) and outputs a static `CGO_ENABLED=0` ELF64 binary at `dist/gvlinux-linux-amd64`.
 
 ---
 
 ## License
 
-**Source-Available — All Rights Reserved (Personal Use Only).** See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+**GreenVapor's own software — All Rights Reserved (personal use).** See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-- End users are free to download, inspect, compile, and use `gvlinux` for **personal, non-commercial use**.
-- **Prior written authorization** from `vaporgreen` (`leorobles`) is strictly required before copying, porting, modifying, redistributing, or using AI/automated tools to extract or re-implement any source code, patches, scripts, or binaries from this repository into another project. Attribution alone does not grant reuse rights.
+- You are free to download and use `gvlinux` for personal, non-commercial use. Its source code is not published; this repository holds the install/uninstall scripts, documentation and the AGPL material below.
+- Copying, porting, modifying or redistributing GreenVapor's own software needs written permission from `vaporgreen`.
+
+**Third-party components keep their own licenses** (details in [NOTICE](NOTICE)):
+
+- **SLSsteam / slsteam-moon** (fallback) — GNU AGPL v3. Our changes are in [`patches/`](patches/), and the complete source of the exact binaries we ship is attached to every release (from v1.10.3) as `slsteam-greenvapor-source.tar.gz`.
+- **CloudRedirect** — MIT ([LICENSE-MIT-CloudRedirect](LICENSE-MIT-CloudRedirect)).
+- **Steamless** — atom0s.
 
 ## Credits
 
-This project interoperates with and credits original upstream work from the Linux & Steam community:
-- **SLSsteam** — AceSLS / Rafie-kun / Swwapys
-- **Lumen & LuaTools** — LuaTools community / Rafie-kun / Swwapys
-- **CloudRedirect** — madoiscool / swwayps
+GreenVapor builds on and thanks the work of:
+
+- **SLSsteam** — AceSLS; **slsteam-moon** — Rafie-kun, Swwapys
+- **CloudRedirect** — Selectively11 / crghofficial, madoiscool, swwayps
 - **Steamless** — atom0s
+- **LuaTools / Lumen** — the community projects that came before the native sidecar

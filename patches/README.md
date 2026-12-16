@@ -9,6 +9,8 @@ All patches in this directory modify **SLSsteam / slsteam-moon** and are publish
 | `steam-beta-dual-patterns.patch` | Adds dual `fallbackPatterns` support so a single `SLSsteam.so` build matches both Steam Stable and Public Beta binaries. |
 | `unowned-game-status.patch` | Adds optional `ShowUnownedStatus` config key (hot-reloaded) for outgoing `CMsgClientGamesPlayed` status display. |
 
-Base upstream repository: https://github.com/Rafie-kun/slsteam-moon (pinned `v3.12`) / https://github.com/AceSLS/SLSsteam.
+Base upstream repository: https://gitlab.com/rafiekun-lab/slsteam-moon (slsteam-moon; the old github.com/Rafie-kun address no longer exists) / https://github.com/AceSLS/SLSsteam.
+
+The complete source of the exact `SLSsteam.so` / `library-inject.so` / `pattern-refresh` binaries we ship (with these changes applied) is attached to every release (from v1.10.3) as `slsteam-greenvapor-source.tar.gz`.
 
 > Note: These patches are licensed under GNU AGPL v3. The standalone `gvlinux` orchestrator, WebUI, and Decky plugin are separate independent works governed by the root [`../LICENSE`](../LICENSE).

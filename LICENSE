@@ -10,12 +10,17 @@ workflows, documentation, and branding contained in this repository
   - cmd/gvlinux/ and internal/* (Go orchestrator, CLI, WebUI, doctor, proton,
     cheevo, conflicts, updater, snapshots, brand, steamstub)
   - install.sh, build scripts, and scripts/*
-  - patches/* (original GreenVapor patch sets)
   - GreenVapor Decky Loader plugin (GreenVapor.zip)
 
 Third-party upstream components referenced or interoperated with by the Software
 remain the property of their respective authors and are subject to their own
 licenses, as detailed in the NOTICE file.
+
+Excluded from this license: patches/* and the SLSsteam binaries and source
+archives distributed in releases. They modify or are SLSsteam / slsteam-moon,
+which is licensed under the GNU Affero General Public License v3, and they are
+licensed under LICENSE-AGPLv3, not under this license. Nothing in this license
+restricts the rights the AGPL v3 grants for them.
 
 2. Permitted Personal Use
 Subject to full compliance with this license, individual end users are granted a

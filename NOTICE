@@ -1,39 +1,54 @@
 GreenVapor Linux Manager (gvlinux) — Licensing & Third-Party Notices
 
 1. Original GreenVapor Components (Root LICENSE)
-   The standalone GreenVapor Linux Manager orchestrator (Go CLI, WebUI, doctor
-   diagnostics, snapshot/rollback, Proton launch helper, achievement schema
-   generator, hybrid catalog, save backup/restore, conflict detector, Decky
-   Loader plugin, and installer/uninstaller scripts) are original independent
-   works Copyright (c) 2026 GreenVapor (vaporgreen / leorobles) and governed
-   by the root LICENSE file.
+   The GreenVapor Linux Manager (Go CLI, WebUI, native Steam sidecar and its
+   overlay, doctor diagnostics, snapshot/rollback, Proton launch helper,
+   achievement schema generator, catalog and sources, save backup/restore,
+   conflict cleanup, Decky Loader plugin, installer/uninstaller scripts) and the
+   GreenTools engine (GreenTools.so, a clean-room implementation that contains
+   no SLSsteam code) are original works Copyright (c) 2026 GreenVapor
+   (vaporgreen) and are governed by the root LICENSE file.
 
-2. SLSsteam / slsteam-moon Patches (GNU AGPL v3 — see LICENSE-AGPLv3)
-   The precompiled SLSsteam.so and library-inject.so binaries distributed in
-   release bundles are built from the GNU AGPL v3 project SLSsteam /
-   slsteam-moon (AceSLS / swwayps / Rafie-kun).
-   In full compliance with GNU AGPL v3, all GreenVapor source modifications
-   applied to SLSsteam / slsteam-moon are publicly available in the `patches/`
-   directory of this repository under GNU AGPL v3:
-   - patches/decky-cef-8080.patch
-   - patches/library-inject-x64.cpp
-   - patches/steam-beta-dual-patterns.patch
-   - patches/unowned-game-status.patch
-   Upstream source: https://github.com/Rafie-kun/slsteam-moon (pinned base v3.12)
-                    https://github.com/AceSLS/SLSsteam
+2. SLSsteam / slsteam-moon (GNU AGPL v3 — see LICENSE-AGPLv3)
+   The SLSsteam.so, library-inject.so and pattern-refresh binaries in the
+   SLSsteam/ folder of the release bundles (used for 32-bit Steam clients and
+   as a fallback) are built from the GNU AGPL v3 project SLSsteam (AceSLS) /
+   slsteam-moon (Rafie-kun, Swwapys), with GreenVapor modifications.
 
-3. Lumen & LuaTools (GNU AGPL v3 — see LICENSE-AGPLv3)
-   The curated `greenvapor-base-stack.tar.gz` release asset redistributes
-   unmodified upstream releases of Lumen and LuaTools for installation
-   reliability and SHA-256 integrity:
-   - Lumen (v2.21): https://github.com/Rafie-kun/lumen
-   - LuaTools (v2.16): https://github.com/Rafie-kun/luatools-moon
+   Corresponding source:
+   - Every GitHub release of this repository (from v1.10.3) includes
+     `slsteam-greenvapor-source.tar.gz`: the complete source tree used to
+     build those exact binaries, with build instructions and their SHA-256
+     hashes (see GREENVAPOR-SOURCE.md inside the archive).
+   - The GreenVapor modifications are also published as separate files in
+     `patches/` (decky-cef-8080.patch, library-inject-x64.cpp,
+     steam-beta-dual-patterns.patch, unowned-game-status.patch).
+
+   Upstream projects:
+   - slsteam-moon: https://gitlab.com/rafiekun-lab/slsteam-moon
+     (formerly github.com/Rafie-kun/slsteam-moon, which no longer exists)
+   - SLSsteam: https://github.com/AceSLS/SLSsteam
+
+   The `greenvapor-base-stack.tar.gz` release asset contains the unmodified
+   setup kit from slsteam-moon release v3.12 (setup.sh, helper scripts,
+   pattern-refresh, docs/LICENSE), with shell scripts only re-encoded to UTF-8
+   with LF line endings. Its source is tag v3.12 of the GitLab repository above,
+   and a copy of that source is also inside slsteam-greenvapor-source.tar.gz.
+
+3. Lumen & LuaTools
+   Older releases (up to v1.10.2) of `greenvapor-base-stack.tar.gz` also
+   redistributed unmodified Lumen (v2.21) and LuaTools (v2.16) packages
+   (GNU AGPL v3, Rafie-kun). They are no longer included: GreenVapor now uses
+   its own native sidecar. Their upstream source was published by their authors
+   at github.com/Rafie-kun/lumen and github.com/Rafie-kun/luatools-moon.
 
 4. CloudRedirect (MIT License — see LICENSE-MIT-CloudRedirect)
-   Cloud save redirection builds upon CloudRedirect (MIT License — Selectively11 /
-   crghofficial / madoiscool / swwayps). See LICENSE-MIT-CloudRedirect for the
-   full MIT license text.
+   The 64-bit cloud_redirect.so is a port of CloudRedirect (MIT License —
+   Selectively11 / crghofficial, madoiscool, swwayps):
+   https://github.com/crghofficial/cloudredirect
+   https://github.com/madoiscool/CloudRedirect
+   https://github.com/swwayps/cloudredirect-moon
 
-5. Steamless (GNU GPL v3 / original license)
-   Steamless unpacker CLI & plugins by atom0s:
-   https://github.com/atom0s/Steamless
+5. Steamless
+   The Steamless unpacker CLI and plugins shipped in the base stack are by
+   atom0s: https://github.com/atom0s/Steamless
