@@ -11,8 +11,8 @@ GreenVapor Linux Manager (gvlinux) — Licensing & Third-Party Notices
 
 2. SLSsteam / slsteam-moon (GNU AGPL v3 — see LICENSE-AGPLv3)
    The SLSsteam.so, library-inject.so and pattern-refresh binaries in the
-   SLSsteam/ folder of the release bundles (used for 32-bit Steam clients and
-   as a fallback) are built from the GNU AGPL v3 project SLSsteam (AceSLS) /
+   SLSsteam/ folder of the 32-bit release bundle (and of 64-bit bundles up to
+   v1.10.3, where they were a fallback) are built from the GNU AGPL v3 project SLSsteam (AceSLS) /
    slsteam-moon (Rafie-kun, Swwapys), with GreenVapor modifications.
 
    Corresponding source:
@@ -50,5 +50,7 @@ GreenVapor Linux Manager (gvlinux) — Licensing & Third-Party Notices
    https://github.com/swwayps/cloudredirect-moon
 
 5. Steamless
-   The Steamless unpacker CLI and plugins shipped in the base stack are by
-   atom0s: https://github.com/atom0s/Steamless
+   The Steamless unpacker CLI and plugins shipped in the base stack and in the
+   Steamless/ folder of the 64-bit bundle are by atom0s, redistributed
+   unmodified under the author's license: https://github.com/atom0s/Steamless
+   GreenVapor runs them with its own launcher code (no slsteam-moon scripts).

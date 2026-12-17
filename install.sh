@@ -1,10 +1,11 @@
 #!/usr/bin/env sh
 # GreenVapor Linux Manager (gvlinux) — Self-Contained Zero-Root Installer for SteamOS & Linux
-# Installs or upgrades 100% from curated, SHA-256 verified vaporgreen/greenvapor-linux releases:
-#   1. Curated base stack (sanitized UTF-8 slsteam-moon setup + Steamless kit + Lumen + LuaTools)
-#   2. GreenVapor patched payload bundle (x64 primary / x86 supplementary: SLSsteam.so,
-#      library-inject.so ELF64 fix, dual Stable+Beta patterns, CloudRedirect with OneDrive root)
-#   3. gvlinux binary (CLI + WebUI) + GreenHill API + shields + `steam --vanilla` + Desktop shortcut
+# Installs or upgrades from SHA-256 verified vaporgreen/greenvapor-linux releases:
+#   1. gvlinux binary (CLI + WebUI)
+#   2. Payload bundle. 64-bit Steam (steamrt64): GreenTools engine, CloudRedirect,
+#      Steamless kit. 32-bit Steam (ubuntu12_32): the SLSsteam.so engine.
+#   3. 64-bit: gvlinux installs GreenVapor's own Steam launcher, menu entry and
+#      Gaming Mode hook. 32-bit only: the curated slsteam-moon base stack (setup.sh).
 set -eu
 
 BIN_DIR="${HOME}/.local/bin"
@@ -170,17 +171,17 @@ if [ -n "$BUNDLE_ARCHIVE" ]; then
   fi
 fi
 
-# 3. Self-contained fresh-machine bootstrap from our curated greenvapor-base-stack.tar.gz
-#    (Installs ONLY the sanitized SLSsteam wrapper + Steamless kit — zero Lumen/LuaTools runtime!)
-NEED_BASE=0
-if [ ! -x "${HOME}/.local/share/SLSsteam/path/steam" ] || [ "${GVLINUX_FORCE_BASE:-0}" = "1" ]; then
-  NEED_BASE=1
-fi
+# Enable Steam CEF remote debugging so GreenVapor's native CDP sidecar can attach
+for sroot in "${HOME}/.local/share/Steam" "${HOME}/.steam/steam" "${HOME}/.steam/debian-installation"; do
+  if [ -d "$sroot" ] && [ ! -f "${sroot}/.cef-enable-remote-debugging" ]; then
+    : > "${sroot}/.cef-enable-remote-debugging" 2>/dev/null || true
+  fi
+done
 
-if [ "$NEED_BASE" = "1" ]; then
-  require_cmd bash
-  echo "[gvlinux] Bootstrapping curated GreenVapor base stack (SLSsteam wrapper + Steamless kit)..."
-
+# Curated base stack (slsteam-moon setup.sh + Steamless kit), downloaded only when needed.
+BASE_DIR=""
+fetch_base_stack() {
+  [ -n "$BASE_DIR" ] && return 0
   BASE_ARCHIVE=""
   if [ -n "$LOCAL_BASE" ] && [ -f "$LOCAL_BASE" ]; then
     BASE_ARCHIVE="$LOCAL_BASE"
@@ -189,13 +190,42 @@ if [ "$NEED_BASE" = "1" ]; then
   else
     BASE_URL="$(dl_url greenvapor-base-stack.tar.gz)"
     echo "[gvlinux] Downloading curated base stack from ${BASE_URL}..."
-    curl -fsSL "$BASE_URL" -o "${TMP_WORK}/greenvapor-base-stack.tar.gz"
+    curl -fsSL "$BASE_URL" -o "${TMP_WORK}/greenvapor-base-stack.tar.gz" || return 1
     verify_asset "greenvapor-base-stack.tar.gz" "${TMP_WORK}/greenvapor-base-stack.tar.gz"
     BASE_ARCHIVE="${TMP_WORK}/greenvapor-base-stack.tar.gz"
   fi
-
   mkdir -p "${TMP_WORK}/base"
-  tar -xzf "$BASE_ARCHIVE" -C "${TMP_WORK}/base"
+  tar -xzf "$BASE_ARCHIVE" -C "${TMP_WORK}/base" || return 1
+  BASE_DIR="${TMP_WORK}/base"
+}
+
+# 3a. 64-bit Steam: no slsteam-moon. gvlinux installs the launcher itself; the
+#     Steamless kit comes from the bundle (older bundles: from the base stack).
+if [ "$STEAM_ARCH" != "32" ] && [ "${GVLINUX_FORCE_BASE:-0}" != "1" ]; then
+  if [ -n "$BUNDLE_DIR" ] && [ ! -f "${BUNDLE_DIR}/Steamless/Steamless.CLI.exe" ] \
+     && [ ! -f "${HOME}/.local/share/GreenVapor/steamless/Steamless.CLI.exe" ]; then
+    if fetch_base_stack && [ -f "${BASE_DIR}/slsteam-setup/tools/steamless-bin/Steamless.CLI.exe" ]; then
+      mkdir -p "${BUNDLE_DIR}/Steamless"
+      cp -R "${BASE_DIR}/slsteam-setup/tools/steamless-bin/." "${BUNDLE_DIR}/Steamless/"
+    else
+      echo "[gvlinux] WARN: could not fetch the Steamless kit; SteamStub removal stays unavailable until 'gvlinux update'."
+    fi
+  fi
+fi
+
+# 3b. 32-bit Steam (or GVLINUX_FORCE_BASE=1): the SLSsteam.so engine needs the
+#     slsteam-moon base stack, installed with its setup.sh.
+NEED_BASE=0
+if [ "$STEAM_ARCH" = "32" ] || [ "${GVLINUX_FORCE_BASE:-0}" = "1" ]; then
+  if [ ! -x "${HOME}/.local/share/SLSsteam/path/steam" ] || [ "${GVLINUX_FORCE_BASE:-0}" = "1" ]; then
+    NEED_BASE=1
+  fi
+fi
+
+if [ "$NEED_BASE" = "1" ]; then
+  require_cmd bash
+  echo "[gvlinux] Bootstrapping curated base stack for the SLSsteam engine (32-bit Steam client)..."
+  fetch_base_stack || { echo "[gvlinux] ERROR: could not download the base stack" >&2; exit 1; }
 
   # Stop running Steam / legacy Lumen cleanly before running setup
   pkill -f "/.local/share/Lumen/lumen" 2>/dev/null || true
@@ -205,16 +235,9 @@ if [ "$NEED_BASE" = "1" ]; then
     sleep 2
   fi
 
-  # Enable Steam CEF remote debugging so GreenVapor's native CDP sidecar can attach
-  for sroot in "${HOME}/.local/share/Steam" "${HOME}/.steam/steam" "${HOME}/.steam/debian-installation"; do
-    if [ -d "$sroot" ] && [ ! -f "${sroot}/.cef-enable-remote-debugging" ]; then
-      : > "${sroot}/.cef-enable-remote-debugging" 2>/dev/null || true
-    fi
-  done
-
   # Inject OUR patched SLSsteam.so + library-inject.so into slsteam-setup/bin/
   # so setup.sh installs our verified binaries directly on step 1
-  SLS_SETUP_DIR="${TMP_WORK}/base/slsteam-setup"
+  SLS_SETUP_DIR="${BASE_DIR}/slsteam-setup"
   if [ -d "$SLS_SETUP_DIR" ] && [ -n "$BUNDLE_DIR" ]; then
     mkdir -p "${SLS_SETUP_DIR}/bin"
     for lib in SLSsteam.so library-inject.so; do
@@ -234,7 +257,8 @@ if [ "$NEED_BASE" = "1" ]; then
   fi
 fi
 
-# 4. Apply GreenVapor payload bundle, shields, Gaming Mode drop-in & Desktop entry
+# 4. Apply the payload bundle: launcher, Steam menu entry, Gaming Mode hook,
+#    engine config, Steamless kit, shields and the GreenVapor app entry
 if [ -n "$BUNDLE_DIR" ]; then
   "$TARGET" install --bundle "$BUNDLE_DIR"
 else
@@ -269,6 +293,8 @@ echo "  Doctor    : ${TARGET} doctor"
 echo "  Games/DRM : ${TARGET} games"
 echo "  Cloud     : ${TARGET} cloud"
 echo "  Vanilla   : steam --vanilla"
+echo ""
+echo "  Restart Steam (from the menu, or run: steam) to load GreenVapor."
 echo "============================================================"
 echo ""
 echo "  Manifest-code donation is ON by default. GreenVapor shares manifest"
