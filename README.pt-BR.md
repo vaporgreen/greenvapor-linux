@@ -82,7 +82,7 @@ O `gvlinux` procura release nova sozinho quando a Steam abre (no máximo a cada 
 | **API GreenVapor** (`api.greenvapor.xyz`) | Servidor próprio de scripts de jogo, manifestos de depot e correções de jogos (sem login de terceiros). Outras fontes (GreenHill, Hubcap, personalizadas) entram com `gvlinux sources`. |
 | **Doação de manifestos** | Ligada por padrão: quando você tem um jogo cujo manifesto falta para a comunidade, seu cliente manda o código curto que a Steam gera para ele, e o servidor busca o manifesto. Só jogos que você possui; desligue com `DonateManifestCodes: no` nas opções do motor. |
 | **CloudRedirect (port 64-bit)** | Saves na nuvem para os jogos adicionados, no OneDrive, no Google Drive (com seu próprio client OAuth) ou numa pasta local. |
-| **SLSsteam (só reserva)** | Vai junto para clientes Steam 32-bit e como reserva se uma atualização da Steam quebrar algo que o motor precisa. O código-fonte dele e as nossas mudanças estão publicados sob AGPL v3 (veja [Licença](#licença)). |
+| **SLSsteam (só 32-bit)** | Vai só no pacote 32-bit, para clientes Steam antigos. O pacote 64-bit roda só com o motor: até a v1.10.3 também levava o SLSsteam como reserva, removido a partir da v1.11.0. O código-fonte dele e as nossas mudanças estão publicados sob AGPL v3 (veja [Licença](#licença)). |
 
 O `install.sh` escolhe o pacote 64-bit em clientes `steamrt64` (SteamOS, Steam Deck, Legion Go, Bazzite, Linux atual) e o pacote 32-bit em clientes antigos `ubuntu12_32`.
 
@@ -141,7 +141,7 @@ gvlinux purge --yes                       # Volta para a Steam original (mantém
 
 **Componentes de terceiros mantêm as próprias licenças** (detalhes no [NOTICE](NOTICE)):
 
-- **SLSsteam / slsteam-moon** (reserva) — GNU AGPL v3. Nossas mudanças estão em [`patches/`](patches/), e o código-fonte completo dos binários exatos que distribuímos vai anexado a toda release (a partir da v1.10.3) como `slsteam-greenvapor-source.tar.gz`.
+- **SLSsteam / slsteam-moon** (pacote 32-bit; pacotes 64-bit até a v1.10.3) — GNU AGPL v3. Nossas mudanças estão em [`patches/`](patches/), e o código-fonte completo dos binários exatos que distribuímos vai anexado a toda release (a partir da v1.10.3) como `slsteam-greenvapor-source.tar.gz`.
 - **CloudRedirect** — MIT ([LICENSE-MIT-CloudRedirect](LICENSE-MIT-CloudRedirect)).
 - **Steamless** — atom0s.
 

@@ -82,7 +82,7 @@ Download **`GreenVapor.zip`** from the [latest release](https://github.com/vapor
 | **GreenVapor API** (`api.greenvapor.xyz`) | Our own server for game scripts, depot manifests and game fixes (no third-party login needed). Other sources (GreenHill, Hubcap, custom) can be added with `gvlinux sources`. |
 | **Manifest donation** | On by default: when you own a game whose manifest the community is missing, your client sends Steam's short request code for it so the server can fetch it. Only games you own; turn it off with `DonateManifestCodes: no` in the engine options. |
 | **CloudRedirect (64-bit port)** | Cloud saves for games you added, stored on OneDrive, Google Drive (with your own OAuth client) or a local folder. |
-| **SLSsteam (fallback only)** | Shipped for 32-bit Steam clients and as a fallback if a Steam update breaks something the engine needs. Its source and our changes are published under AGPL v3 (see [License](#license)). |
+| **SLSsteam (32-bit only)** | Shipped only in the 32-bit bundle, for legacy Steam clients. The 64-bit bundle runs on the engine alone: up to v1.10.3 it also carried SLSsteam as a fallback, removed from v1.11.0. Its source and our changes are published under AGPL v3 (see [License](#license)). |
 
 `install.sh` picks the 64-bit bundle on `steamrt64` clients (SteamOS, Steam Deck, Legion Go, Bazzite, current Linux) and the 32-bit bundle on legacy `ubuntu12_32` clients.
 
@@ -141,7 +141,7 @@ gvlinux purge --yes                       # Restore stock Steam (keeps games & s
 
 **Third-party components keep their own licenses** (details in [NOTICE](NOTICE)):
 
-- **SLSsteam / slsteam-moon** (fallback) — GNU AGPL v3. Our changes are in [`patches/`](patches/), and the complete source of the exact binaries we ship is attached to every release (from v1.10.3) as `slsteam-greenvapor-source.tar.gz`.
+- **SLSsteam / slsteam-moon** (32-bit bundle; 64-bit bundles up to v1.10.3) — GNU AGPL v3. Our changes are in [`patches/`](patches/), and the complete source of the exact binaries we ship is attached to every release (from v1.10.3) as `slsteam-greenvapor-source.tar.gz`.
 - **CloudRedirect** — MIT ([LICENSE-MIT-CloudRedirect](LICENSE-MIT-CloudRedirect)).
 - **Steamless** — atom0s.
 
